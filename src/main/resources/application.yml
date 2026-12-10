@@ -1,0 +1,83 @@
+server:
+  port: ${SERVER_PORT:8011}
+
+spring:
+  application:
+    name: decision-verse-manage
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 60MB
+      file-size-threshold: 2MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs}
+  level:
+    root: info
+    com.fugetech: info
+    com.fugetech.decisionverse.mapper: debug
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    try-it-out-enabled: true
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+# TikHub 兼容代理
+# 文档：https://docs.tikhub.io/4579297m0
+tikhub:
+  base-url: ${TIKHUB_BASE_URL:https://api.tikhub.io}
+  api-token: ${TIKHUB_API_TOKEN:}
+  connect-timeout-ms: ${TIKHUB_CONNECT_TIMEOUT_MS:15000}
+  read-timeout-ms: ${TIKHUB_READ_TIMEOUT_MS:120000}
+
+# JustOneAPI 兼容代理
+# 文档：https://docs.justoneapi.com/zh/usage
+justoneapi:
+  base-url: ${JUSTONEAPI_BASE_URL:https://api.justoneapi.com}
+  api-token: ${JUSTONEAPI_API_TOKEN:}
+  connect-timeout-ms: ${JUSTONEAPI_CONNECT_TIMEOUT_MS:15000}
+  read-timeout-ms: ${JUSTONEAPI_READ_TIMEOUT_MS:120000}
+
+# 上游路由：请求头优先，其次 channel 映射，最后默认
+# Header: X-Source: tikhub | justoneapi
+api-route:
+  source-header: ${API_SOURCE_HEADER:X-Source}
+  default-provider: ${API_DEFAULT_PROVIDER:tikhub}
+  channel-routes:
+    # TikHub 风格 channel（/api/v1/{channel}/...）
+    douyin: tikhub
+    tiktok: tikhub
+    bilibili: tikhub
+    kuaishou: tikhub
+    weibo: tikhub
+    # JustOneAPI 风格 channel（/api/{channel}/...）
+    youtube: justoneapi
+    xiaohongshu-rednote: justoneapi
+    taobao-and-tmall: justoneapi
+    jdcom: justoneapi
+    wechat-official-accounts: justoneapi
+    wechat-channels: justoneapi
